@@ -144,9 +144,9 @@ class TargetCoder(object):
         return pred_xy
 
 class BufferList(nn.Module):
-    """
-    Similar to nn.ParameterList, but for buffers
-    """
+
+    #Similar to nn.ParameterList, but for buffers
+
 
     def __init__(self, buffers=None):
         super(BufferList, self).__init__()
@@ -166,10 +166,9 @@ class BufferList(nn.Module):
         return iter(self._buffers.values())
 
 class AnchorGenerator(nn.Module):
-    """
-    For a set of image sizes and feature maps, computes a set
-    of anchors
-    """
+    #For a set of image sizes and feature maps, computes a set
+    #of anchors
+
 
     def __init__(
         self,
@@ -261,21 +260,21 @@ class AnchorGenerator(nn.Module):
 def generate_anchors(
     stride=16, sizes=(32, 64, 128, 256, 512), aspect_ratios=(0.5, 1, 2)
 ):
-    """Generates a matrix of anchor boxes in (x1, y1, x2, y2) format. Anchors
-    are centered on stride / 2, have (approximate) sqrt areas of the specified
-    sizes, and aspect ratios as given.
-    """
+    #Generates a matrix of anchor boxes in (x1, y1, x2, y2) format. Anchors
+    #are centered on stride / 2, have (approximate) sqrt areas of the specified
+    #sizes, and aspect ratios as given.
+    
     return _generate_anchors(
         stride,
-        np.array(sizes, dtype=np.float) / stride,
-        np.array(aspect_ratios, dtype=np.float),
+        np.array(sizes, dtype=np.float64) / stride,  # Changed from np.float to np.float64
+        np.array(aspect_ratios, dtype=np.float64),   # Changed from np.float to np.float64
     )
 
 def _generate_anchors(base_size, scales, aspect_ratios):
-    """Generate anchor (reference) windows by enumerating aspect ratios X
-    scales wrt a reference (0, 0, base_size - 1, base_size - 1) window.
-    """
-    anchor = np.array([1, 1, base_size, base_size], dtype=np.float) - 0.5
+    #Generate anchor (reference) windows by enumerating aspect ratios X
+    #scales wrt a reference (0, 0, base_size - 1, base_size - 1) window.
+
+    anchor = np.array([1, 1, base_size, base_size], dtype=np.float64) - 0.5  # Changed from np.float to np.float64
     anchors = _ratio_enum(anchor, aspect_ratios)
     anchors = np.vstack(
         [_scale_enum(anchors[i, :], scales) for i in range(anchors.shape[0])]
@@ -283,7 +282,7 @@ def _generate_anchors(base_size, scales, aspect_ratios):
     return torch.from_numpy(anchors)
 
 def _scale_enum(anchor, scales):
-    """Enumerate a set of anchors for each scale wrt an anchor."""
+    #Enumerate a set of anchors for each scale wrt an anchor.
     w, h, x_ctr, y_ctr = _whctrs(anchor)
     ws = w * scales
     hs = h * scales
@@ -291,9 +290,9 @@ def _scale_enum(anchor, scales):
     return anchors
 
 def _mkanchors(ws, hs, x_ctr, y_ctr):
-    """Given a vector of widths (ws) and heights (hs) around a center
-    (x_ctr, y_ctr), output a set of anchors (windows).
-    """
+    #Given a vector of widths (ws) and heights (hs) around a center
+    #(x_ctr, y_ctr), output a set of anchors (windows).
+
     ws = ws[:, np.newaxis]
     hs = hs[:, np.newaxis]
     anchors = np.hstack(
@@ -307,7 +306,7 @@ def _mkanchors(ws, hs, x_ctr, y_ctr):
     return anchors
 
 def _ratio_enum(anchor, ratios):
-    """Enumerate a set of anchors for each aspect ratio wrt an anchor."""
+    #Enumerate a set of anchors for each aspect ratio wrt an anchor
     w, h, x_ctr, y_ctr = _whctrs(anchor)
     size = w * h
     size_ratios = size / ratios
@@ -317,7 +316,7 @@ def _ratio_enum(anchor, ratios):
     return anchors
 
 def _whctrs(anchor):
-    """Return width, height, x center, and y center for an anchor (window)."""
+    #Return width, height, x center, and y center for an anchor (window).
     w = anchor[2] - anchor[0] + 1
     h = anchor[3] - anchor[1] + 1
     x_ctr = anchor[0] + 0.5 * (w - 1)
@@ -494,5 +493,4 @@ class PoseModule(nn.Module):
 
     def _forward_test(self, pred_cls, pred_reg, targets, anchors):
         pred = self.post_processor(pred_cls, pred_reg, targets, anchors)
-        return pred, {}
-
+        return pred, {}    
